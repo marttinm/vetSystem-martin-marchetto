@@ -1,6 +1,7 @@
 package com.vetSystem.mascota.adapter.in.web;
 
 import com.vetSystem.mascota.domain.exception.MascotaNotFoundException;
+import com.vetSystem.mascota.domain.exception.ValidacionException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleNoEncontrado(MascotaNotFoundException ex,
                                                             HttpServletRequest request) {
         return construir(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    // Reglas de negocio del servicio (edad minima de la mascota)
+    @ExceptionHandler(ValidacionException.class)
+    public ResponseEntity<ErrorResponse> handleValidacionNegocio(ValidacionException ex,
+                                                                 HttpServletRequest request) {
+        return construir(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
