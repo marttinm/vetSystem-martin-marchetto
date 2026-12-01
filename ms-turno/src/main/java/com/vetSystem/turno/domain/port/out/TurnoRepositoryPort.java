@@ -20,5 +20,8 @@ public interface TurnoRepositoryPort {
 
     Optional<Turno> findFirstByVeterinarioIdAndFechaAndHora(Long veterinarioId, LocalDate fecha, LocalTime hora);
 
+    // Cuantos turnos tiene el veterinario en esa fecha (se cuenta en la base, sin traerlos a memoria)
+    int countByVeterinarioIdAndFecha(Long veterinarioId, LocalDate fecha);
+
     Turno save(Turno turno);
 }

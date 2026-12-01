@@ -23,4 +23,8 @@ public interface TurnoJpaRepository extends JpaRepository<Turno, Long>, TurnoRep
 
     @Override
     Optional<Turno> findFirstByVeterinarioIdAndFechaAndHora(Long veterinarioId, LocalDate fecha, LocalTime hora);
+
+    // Spring Data deriva un SELECT COUNT(...) WHERE veterinario_id = ? AND fecha = ? del nombre del metodo
+    @Override
+    int countByVeterinarioIdAndFecha(Long veterinarioId, LocalDate fecha);
 }
