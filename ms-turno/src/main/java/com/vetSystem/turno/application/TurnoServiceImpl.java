@@ -1,6 +1,7 @@
 package com.vetSystem.turno.application;
 
 import com.vetSystem.turno.domain.exception.MascotaNotFoundException;
+import com.vetSystem.turno.domain.exception.ReglaNegocioException;
 import com.vetSystem.turno.domain.exception.TurnoNotFoundException;
 import com.vetSystem.turno.domain.exception.TurnoSuperpuestoException;
 import com.vetSystem.turno.domain.exception.VeterinarioNotFoundException;
@@ -17,6 +18,8 @@ import java.util.List;
 
 @Service
 public class TurnoServiceImpl implements TurnoService {
+
+    private static final int MAXIMO_TURNOS_POR_DIA = 8;
 
     private final TurnoRepositoryPort turnoRepository;
     private final MascotaServicePort mascotaService;
@@ -71,6 +74,7 @@ public class TurnoServiceImpl implements TurnoService {
                     throw new TurnoSuperpuestoException("El veterinario ya tiene el turno con id "
                             + conflicto.getId() + " el " + conflicto.getFecha() + " a las " + conflicto.getHora());
                 });
+        validarMaximoTurnosDelDia(turno);
         turno.setId(null);
         turno.setEstado(EstadoTurno.PENDIENTE);
         return turnoRepository.save(turno);
@@ -82,5 +86,16 @@ public class TurnoServiceImpl implements TurnoService {
         Turno turno = findById(id);
         turno.setEstado(EstadoTurno.CANCELADO);
         return turnoRepository.save(turno);
+    }
+
+    // Regla de negocio: un veterinario no puede tener mas de 8 turnos en el mismo dia.
+    // El limite es por veterinario y por fecha, no global
+    private void validarMaximoTurnosDelDia(Turno turno) {
+        int turnosDelDia = turnoRepository.countByVeterinarioIdAndFecha(
+                turno.getVeterinarioId(), turno.getFecha());
+        if (turnosDelDia >= MAXIMO_TURNOS_POR_DIA) {
+            throw new ReglaNegocioException(
+                    "El veterinario ya tiene el máximo de turnos para ese día (8)");
+        }
     }
 }
