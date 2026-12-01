@@ -1,6 +1,7 @@
 package com.vetSystem.turno.adapter.in.web;
 
 import com.vetSystem.turno.domain.exception.MascotaNotFoundException;
+import com.vetSystem.turno.domain.exception.ReglaNegocioException;
 import com.vetSystem.turno.domain.exception.ServicioNoDisponibleException;
 import com.vetSystem.turno.domain.exception.TurnoNotFoundException;
 import com.vetSystem.turno.domain.exception.TurnoSuperpuestoException;
@@ -55,6 +56,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(TurnoSuperpuestoException.class)
     public ResponseEntity<ErrorResponse> handleSuperpuesto(TurnoSuperpuestoException ex,
                                                            HttpServletRequest request) {
+        return construir(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    // Reglas de negocio que impiden registrar el turno (maximo de turnos por dia del veterinario)
+    @ExceptionHandler(ReglaNegocioException.class)
+    public ResponseEntity<ErrorResponse> handleReglaNegocio(ReglaNegocioException ex,
+                                                            HttpServletRequest request) {
         return construir(HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 
