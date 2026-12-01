@@ -28,13 +28,34 @@ public class MascotaFeignAdapter implements MascotaServicePort {
         }
     }
 
-    // Lo llaman el Retry (reintentos agotados) y el Circuit Breaker (circuito abierto o fallo);
-    // si el Retry ya armo la excepcion, se propaga sin volver a envolver el mensaje
-    private boolean fallbackMascota(Long mascotaId, Throwable ex) {
-        if (ex instanceof ServicioNoDisponibleException servicioNoDisponible) {
-            throw servicioNoDisponible;
+    // Mismo circuito que existsById: si ms-mascota esta caido, tampoco se puede saber el duenio
+    @Override
+    @CircuitBreaker(name = "mascotaService", fallbackMethod = "fallbackDuenioId")
+    @Retry(name = "mascotaService", fallbackMethod = "fallbackDuenioId")
+    public Long findDuenioId(Long mascotaId) {
+        try {
+            return client.findById(mascotaId).getDuenioId();
+        } catch (FeignException.NotFound e) {
+            return null;
         }
-        throw new ServicioNoDisponibleException(
+    }
+
+    // Lo llaman el Retry (reintentos agotados) y el Circuit Breaker (circuito abierto o fallo).
+    // Cada metodo necesita su fallback con el mismo tipo de retorno
+    private boolean fallbackMascota(Long mascotaId, Throwable ex) {
+        throw servicioNoDisponible(ex);
+    }
+
+    private Long fallbackDuenioId(Long mascotaId, Throwable ex) {
+        throw servicioNoDisponible(ex);
+    }
+
+    // Si el Retry ya armo la excepcion, se propaga sin volver a envolver el mensaje
+    private ServicioNoDisponibleException servicioNoDisponible(Throwable ex) {
+        if (ex instanceof ServicioNoDisponibleException servicioNoDisponible) {
+            return servicioNoDisponible;
+        }
+        return new ServicioNoDisponibleException(
                 "El servicio de mascotas no esta disponible: " + ex.getMessage());
     }
 }
