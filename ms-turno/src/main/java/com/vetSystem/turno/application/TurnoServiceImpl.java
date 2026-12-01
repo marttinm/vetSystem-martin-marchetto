@@ -2,12 +2,14 @@ package com.vetSystem.turno.application;
 
 import com.vetSystem.turno.domain.exception.MascotaNotFoundException;
 import com.vetSystem.turno.domain.exception.ReglaNegocioException;
+import com.vetSystem.turno.domain.exception.ServicioNoDisponibleException;
 import com.vetSystem.turno.domain.exception.TurnoNotFoundException;
 import com.vetSystem.turno.domain.exception.TurnoSuperpuestoException;
 import com.vetSystem.turno.domain.exception.VeterinarioNotFoundException;
 import com.vetSystem.turno.domain.model.EstadoTurno;
 import com.vetSystem.turno.domain.model.Turno;
 import com.vetSystem.turno.domain.port.in.TurnoService;
+import com.vetSystem.turno.domain.port.out.DuenioServicePort;
 import com.vetSystem.turno.domain.port.out.MascotaServicePort;
 import com.vetSystem.turno.domain.port.out.TurnoRepositoryPort;
 import com.vetSystem.turno.domain.port.out.VeterinarioServicePort;
@@ -20,17 +22,21 @@ import java.util.List;
 public class TurnoServiceImpl implements TurnoService {
 
     private static final int MAXIMO_TURNOS_POR_DIA = 8;
+    private static final String DUENIO_NO_DISPONIBLE = "No disponible";
 
     private final TurnoRepositoryPort turnoRepository;
     private final MascotaServicePort mascotaService;
     private final VeterinarioServicePort veterinarioService;
+    private final DuenioServicePort duenioService;
 
     public TurnoServiceImpl(TurnoRepositoryPort turnoRepository,
                             MascotaServicePort mascotaService,
-                            VeterinarioServicePort veterinarioService) {
+                            VeterinarioServicePort veterinarioService,
+                            DuenioServicePort duenioService) {
         this.turnoRepository = turnoRepository;
         this.mascotaService = mascotaService;
         this.veterinarioService = veterinarioService;
+        this.duenioService = duenioService;
     }
 
     @Override
@@ -44,6 +50,23 @@ public class TurnoServiceImpl implements TurnoService {
     public Turno findById(Long id) {
         return turnoRepository.findById(id)
                 .orElseThrow(() -> new TurnoNotFoundException(id));
+    }
+
+    // El turno solo guarda el mascotaId: el duenio sale de ms-mascota (duenioId) y su nombre de ms-duenio.
+    // Si cualquiera de los dos no responde (circuito abierto o reintentos agotados) el turno se devuelve
+    // igual, con "No disponible": el dato del duenio es secundario y no tiene que romper la consulta
+    @Override
+    public String obtenerNombreDuenio(Long mascotaId) {
+        try {
+            Long duenioId = mascotaService.findDuenioId(mascotaId);
+            if (duenioId == null) {
+                return DUENIO_NO_DISPONIBLE;
+            }
+            String nombreCompleto = duenioService.obtenerNombreCompleto(duenioId);
+            return nombreCompleto != null ? nombreCompleto : DUENIO_NO_DISPONIBLE;
+        } catch (ServicioNoDisponibleException e) {
+            return DUENIO_NO_DISPONIBLE;
+        }
     }
 
     @Override

@@ -11,6 +11,9 @@ public interface TurnoService {
 
     Turno findById(Long id);
 
+    // Nombre y apellido del duenio de la mascota, o "No disponible" si no se puede obtener
+    String obtenerNombreDuenio(Long mascotaId);
+
     List<Turno> findByVeterinarioId(Long veterinarioId);
 
     List<Turno> findByMascotaId(Long mascotaId);
