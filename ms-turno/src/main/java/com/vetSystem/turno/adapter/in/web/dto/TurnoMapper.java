@@ -18,6 +18,7 @@ public final class TurnoMapper {
         return turno;
     }
 
+    // nombreDuenio queda en null: solo lo completa el controller en GET /api/turnos/{id}
     public static TurnoResponse toResponse(Turno turno) {
         return new TurnoResponse(
                 turno.getId(),
@@ -27,6 +28,7 @@ public final class TurnoMapper {
                 turno.getEstado(),
                 turno.getObservaciones(),
                 turno.getMascotaId(),
-                turno.getVeterinarioId());
+                turno.getVeterinarioId(),
+                null);
     }
 }

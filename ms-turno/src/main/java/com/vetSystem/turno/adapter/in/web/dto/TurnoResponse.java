@@ -20,4 +20,6 @@ public class TurnoResponse {
     private String observaciones;
     private Long mascotaId;
     private Long veterinarioId;
+    // Solo lo completa GET /api/turnos/{id}; en los listados queda en null
+    private String nombreDuenio;
 }

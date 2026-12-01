@@ -28,7 +28,9 @@ public class TurnoController {
 
     @GetMapping("/{id}")
     public ResponseEntity<TurnoResponse> findById(@PathVariable Long id) {
-        return ResponseEntity.ok(TurnoMapper.toResponse(turnoService.findById(id)));
+        TurnoResponse turno = TurnoMapper.toResponse(turnoService.findById(id));
+        turno.setNombreDuenio(turnoService.obtenerNombreDuenio(turno.getMascotaId()));
+        return ResponseEntity.ok(turno);
     }
 
     @GetMapping("/veterinario/{veterinarioId}")
