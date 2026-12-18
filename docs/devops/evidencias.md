@@ -354,6 +354,14 @@ Cuando la alerta se resuelve, Grafana envía otro email con el aviso de resoluci
 
 **Conclusión**: el monitoreo cierra el ciclo de feedback (Segunda Forma). Los tests no cubrían este caso, pero la alerta lo detectó en producción y el aprendizaje volvió al código como un test nuevo (Tercera Forma).
 
+### Parámetro obligatorio faltante, corregido en vivo ([PR #32](https://github.com/marttinm/vetSystem-martin-marchetto/pull/32))
+**Qué se rompió**: `POST /api/mascotas` sin el parámetro `?duenioId=` respondía 500 en lugar de 400, porque `MissingServletRequestParameterException` no estaba manejada.
+
+**Cómo se resolvió** (ciclo completo durante la defensa, 30/10):
+- El PR se abrió primero solo con el test que reproduce el bug (`f1d91b6`). El CI quedó en rojo y la regla de protección bloqueó el merge.
+- Se pusheó el fix (`73eb4f6`), que responde 400. El CI pasó a verde y se mergeó.
+- Con el tag `v1.1.3`, el workflow de Release publicó la imagen `1.1.3` en Docker Hub, la desplegó en Render con el Deploy Hook y creó la Release en GitHub (3m40s).
+
 ## Desperdicios Lean
 Desarrollados en el informe técnico ([README](../../README.md#4-principios-lean-reducción-de-desperdicio)).
 
